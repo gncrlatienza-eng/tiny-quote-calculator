@@ -242,3 +242,30 @@ button.danger {
   color: #fff;
   font-weight: 600;
 }
+
+/* Notes */
+.quote-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.quote-notes textarea {
+  font: inherit;
+  resize: vertical;
+}
+
+.counter {
+  align-self: flex-end;
+  font-size: 0.8rem;
+}
+
+/* Keep the line breaks the salesperson typed. */
+.notes {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--border);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
