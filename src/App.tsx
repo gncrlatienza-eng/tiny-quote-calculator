@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { AddLineForm } from './components/AddLineForm'
+import { ConfirmDialog } from './components/ConfirmDialog'
 import { LinesTable } from './components/LinesTable'
 import { QuoteTotals } from './components/QuoteTotals'
 import { SavedQuotes } from './components/SavedQuotes'
@@ -15,7 +16,14 @@ import {
   updateQuantity,
   type QuoteLine,
 } from './domain/quoteLines'
-import { listQuotes, saveQuote } from './storage/quoteStorage'
+import {
+  deleteQuote,
+  listQuotes,
+  saveQuote,
+  type SavedQuote,
+} from './storage/quoteStorage'
+import { formatDateTime } from './utils/dates'
+import { formatCents } from './utils/money'
 
 type SaveStatus = { kind: 'success' | 'error'; message: string }
 
@@ -24,6 +32,9 @@ function App() {
   // Read from storage once, on first render.
   const [savedQuotes, setSavedQuotes] = useState(() => listQuotes())
   const [saveStatus, setSaveStatus] = useState<SaveStatus | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  // The quote waiting for the user to confirm deletion. null = dialog closed.
+  const [pendingDelete, setPendingDelete] = useState<SavedQuote | null>(null)
 
   // Worked out on every render instead of stored, so it can't go out of sync.
   const totals = calculateQuote(lines)
@@ -54,6 +65,22 @@ function App() {
           "Couldn't save the quote. Your browser may be blocking storage.",
       })
     }
+  }
+
+  function handleConfirmDelete() {
+    if (!pendingDelete) {
+      return
+    }
+    try {
+      deleteQuote(pendingDelete.id)
+      setSavedQuotes(listQuotes())
+      setDeleteError(null)
+    } catch {
+      setDeleteError(
+        "Couldn't delete the quote. Your browser may be blocking storage.",
+      )
+    }
+    setPendingDelete(null)
   }
 
   return (
@@ -95,8 +122,29 @@ function App() {
 
       <section aria-labelledby="saved-quotes-heading">
         <h2 id="saved-quotes-heading">Saved quotes</h2>
-        <SavedQuotes quotes={savedQuotes} />
+        {deleteError && (
+          <p className="status error" role="alert">
+            {deleteError}
+          </p>
+        )}
+        <SavedQuotes quotes={savedQuotes} onDelete={setPendingDelete} />
       </section>
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title="Delete this quote?"
+        confirmLabel="Delete"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setPendingDelete(null)}
+      >
+        {pendingDelete && (
+          <p>
+            The quote from {formatDateTime(pendingDelete.createdAt)} for{' '}
+            <strong>{formatCents(pendingDelete.totals.totalCents)}</strong> will
+            be removed. This can't be undone.
+          </p>
+        )}
+      </ConfirmDialog>
     </main>
   )
 }

@@ -1,16 +1,13 @@
 import type { SavedQuote } from '../storage/quoteStorage'
+import { formatDateTime } from '../utils/dates'
 import { formatCents } from '../utils/money'
-
-const dateFormat = new Intl.DateTimeFormat('en-US', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-})
 
 type Props = {
   quotes: SavedQuote[]
+  onDelete: (quote: SavedQuote) => void
 }
 
-export function SavedQuotes({ quotes }: Props) {
+export function SavedQuotes({ quotes, onDelete }: Props) {
   if (quotes.length === 0) {
     return <p className="empty">No saved quotes yet.</p>
   }
@@ -25,7 +22,7 @@ export function SavedQuotes({ quotes }: Props) {
             {/* Native <details> gives click-to-expand with keyboard support built in. */}
             <details>
               <summary>
-                <span>{dateFormat.format(new Date(quote.createdAt))}</span>
+                <span>{formatDateTime(quote.createdAt)}</span>
                 <span className="muted">
                   {productCount} {productCount === 1 ? 'product' : 'products'} ·{' '}
                   {units.toLocaleString('en-US')}{' '}
@@ -65,6 +62,17 @@ export function SavedQuotes({ quotes }: Props) {
                     ))}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Only reachable after expanding, so it's hard to hit by accident. */}
+              <div className="actions">
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => onDelete(quote)}
+                >
+                  Delete quote
+                </button>
               </div>
             </details>
           </li>
