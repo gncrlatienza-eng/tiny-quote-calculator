@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { QuoteLine } from '../domain/quoteLines'
 import {
+  deleteQuote,
   listQuotes,
   saveQuote,
   STORAGE_KEY,
@@ -115,5 +116,26 @@ describe('listQuotes with bad data', () => {
     }
 
     expect(listQuotes(store)).toEqual([])
+  })
+})
+
+describe('deleteQuote', () => {
+  it('removes only the quote with that id', () => {
+    const store = createFakeStore()
+    const keep = saveQuote([ddr4Line], store)
+    const remove = saveQuote([ddr5Line], store)
+
+    deleteQuote(remove.id, store)
+
+    expect(listQuotes(store)).toEqual([keep])
+  })
+
+  it('does nothing for an unknown id', () => {
+    const store = createFakeStore()
+    const saved = saveQuote([ddr4Line], store)
+
+    deleteQuote('not-a-real-id', store)
+
+    expect(listQuotes(store)).toEqual([saved])
   })
 })

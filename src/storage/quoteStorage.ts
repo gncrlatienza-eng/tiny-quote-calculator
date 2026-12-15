@@ -56,6 +56,13 @@ export function saveQuote(lines: QuoteLine[], store?: QuoteStore): SavedQuote {
   return quote
 }
 
+// Unknown ids are ignored. Throws if the browser refuses to store the change.
+export function deleteQuote(id: string, store?: QuoteStore): void {
+  const target = store ?? localStorage
+  const remaining = listQuotes(target).filter((quote) => quote.id !== id)
+  target.setItem(STORAGE_KEY, JSON.stringify(remaining))
+}
+
 // A light shape check, so data edited by hand in DevTools can't crash the page.
 function isSavedQuote(value: unknown): value is SavedQuote {
   if (typeof value !== 'object' || value === null) {

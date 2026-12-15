@@ -208,3 +208,37 @@ button.primary:disabled {
 .muted {
   color: var(--muted);
 }
+
+/* Confirm dialog */
+.confirm-dialog {
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+.confirm-dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.confirm-dialog-body {
+  padding: 20px 24px;
+}
+
+.confirm-dialog h2 {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+
+.confirm-dialog button {
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+button.danger {
+  border: 1px solid var(--error);
+  border-radius: 4px;
+  background: var(--error);
+  color: #fff;
+  font-weight: 600;
+}
