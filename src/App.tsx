@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AddLineForm } from './components/AddLineForm'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { LinesTable } from './components/LinesTable'
+import { QuoteNotes } from './components/QuoteNotes'
 import { QuoteTotals } from './components/QuoteTotals'
 import { SavedQuotes } from './components/SavedQuotes'
 import {
@@ -29,6 +30,7 @@ type SaveStatus = { kind: 'success' | 'error'; message: string }
 
 function App() {
   const [lines, setLines] = useState<QuoteLine[]>([])
+  const [notes, setNotes] = useState('')
   // Read from storage once, on first render.
   const [savedQuotes, setSavedQuotes] = useState(() => listQuotes())
   const [saveStatus, setSaveStatus] = useState<SaveStatus | null>(null)
@@ -54,9 +56,10 @@ function App() {
 
   function handleSave() {
     try {
-      saveQuote(lines)
+      saveQuote(lines, notes)
       setSavedQuotes(listQuotes())
       setLines([])
+      setNotes('')
       setSaveStatus({ kind: 'success', message: 'Quote saved.' })
     } catch {
       setSaveStatus({
@@ -102,6 +105,7 @@ function App() {
           onRemove={handleRemove}
         />
         <QuoteTotals totals={totals} />
+        <QuoteNotes value={notes} onChange={setNotes} />
 
         <div className="actions">
           {saveStatus && (

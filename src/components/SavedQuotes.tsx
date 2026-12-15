@@ -33,6 +33,9 @@ export function SavedQuotes({ quotes, onDelete }: Props) {
                 </strong>
               </summary>
 
+              {/* React escapes text, so notes are shown as plain text, never as HTML. */}
+              {quote.notes && <p className="notes">{quote.notes}</p>}
+
               <div className="table-wrap">
                 <table>
                   <thead>
