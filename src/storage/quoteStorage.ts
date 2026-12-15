@@ -10,7 +10,10 @@ export type SavedQuote = {
   createdAt: string // ISO 8601
   lines: SavedQuoteLine[]
   totals: Totals
+  notes: string // free text, e.g. who picks the order up and when. '' if none.
 }
+
+export const MAX_NOTES_LENGTH = 500
 
 // Only the two methods used here, so tests can pass in a simple fake.
 // This is the only file that touches localStorage: swapping it for a
@@ -28,17 +31,34 @@ export function listQuotes(store?: QuoteStore): SavedQuote[] {
       return []
     }
     const parsed: unknown = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed.filter(isSavedQuote) : []
+    if (!Array.isArray(parsed)) {
+      return []
+    }
+    // Quotes saved before notes existed have no notes field.
+    return parsed.filter(isSavedQuote).map((quote) => ({
+      ...quote,
+      notes: typeof quote.notes === 'string' ? quote.notes : '',
+    }))
   } catch {
     return []
   }
 }
 
-// Throws if the quote is empty or the browser refuses to store it
-// (private mode, storage full), so the caller can show an error.
-export function saveQuote(lines: QuoteLine[], store?: QuoteStore): SavedQuote {
+// Throws if the quote is empty, the notes are too long, or the browser
+// refuses to store it (private mode, storage full), so the caller can show an error.
+export function saveQuote(
+  lines: QuoteLine[],
+  notes: string,
+  store?: QuoteStore,
+): SavedQuote {
   if (lines.length === 0) {
     throw new Error('Cannot save an empty quote')
+  }
+  const trimmedNotes = notes.trim()
+  if (trimmedNotes.length > MAX_NOTES_LENGTH) {
+    throw new RangeError(
+      `Notes can be at most ${MAX_NOTES_LENGTH} characters, got ${trimmedNotes.length}`,
+    )
   }
 
   const quote: SavedQuote = {
@@ -49,6 +69,7 @@ export function saveQuote(lines: QuoteLine[], store?: QuoteStore): SavedQuote {
       ...calculateLine(line.priceCents, line.quantity),
     })),
     totals: calculateQuote(lines),
+    notes: trimmedNotes,
   }
 
   const target = store ?? localStorage
