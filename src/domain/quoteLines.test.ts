@@ -5,6 +5,7 @@ import {
   addLine,
   isValidQuantity,
   MAX_QUANTITY,
+  parseQuantity,
   removeLine,
   updateQuantity,
   type QuoteLine,
@@ -98,6 +99,24 @@ describe('isValidQuantity', () => {
     'rejects %d',
     (quantity) => {
       expect(isValidQuantity(quantity)).toBe(false)
+    },
+  )
+})
+
+describe('parseQuantity', () => {
+  it.each([
+    ['1', 1],
+    ['100', 100],
+    [' 42 ', 42],
+    ['007', 7],
+  ])('reads %j as %d', (text, quantity) => {
+    expect(parseQuantity(text)).toBe(quantity)
+  })
+
+  it.each(['', '  ', '0', '-1', '2.5', '1e2', 'abc', '100001'])(
+    'rejects %j',
+    (text) => {
+      expect(parseQuantity(text)).toBeNull()
     },
   )
 })

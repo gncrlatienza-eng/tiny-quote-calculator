@@ -15,6 +15,17 @@ export function isValidQuantity(quantity: number): boolean {
   return Number.isInteger(quantity) && quantity >= 1 && quantity <= MAX_QUANTITY
 }
 
+// Turns what the user typed into a quantity, or null if it is not valid.
+// Only plain digits are accepted, so "2.5", "-1", "1e2" and "" are rejected.
+export function parseQuantity(text: string): number | null {
+  const trimmed = text.trim()
+  if (!/^\d+$/.test(trimmed)) {
+    return null
+  }
+  const quantity = Number(trimmed)
+  return isValidQuantity(quantity) ? quantity : null
+}
+
 function assertValidQuantity(quantity: number): void {
   if (!isValidQuantity(quantity)) {
     throw new RangeError(

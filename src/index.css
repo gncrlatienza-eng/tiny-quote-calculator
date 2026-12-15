@@ -2,6 +2,19 @@
   color-scheme: light dark;
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
+  --border: #d0d0d7;
+  --muted: #6b6b76;
+  --error: #c62828;
+  --accent: #2e7d32;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --border: #3a3a42;
+    --muted: #a0a0aa;
+    --error: #ef5350;
+    --accent: #66bb6a;
+  }
 }
 
 body {
@@ -12,4 +25,124 @@ main {
   max-width: 960px;
   margin: 0 auto;
   padding: 24px 16px;
+}
+
+h1 {
+  margin-bottom: 4px;
+}
+
+.hint,
+.empty {
+  color: var(--muted);
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+/* Add form */
+.add-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.add-line label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+
+.add-line input {
+  width: 8ch;
+}
+
+.error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--error);
+}
+
+input[aria-invalid='true'] {
+  outline: 2px solid var(--error);
+}
+
+/* Lines table */
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.quantity {
+  width: 8ch;
+  text-align: right;
+}
+
+.badge {
+  margin-left: 6px;
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+button.link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--error);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* Totals */
+.totals {
+  margin: 16px 0 0 auto;
+  max-width: 280px;
+}
+
+.totals div {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.totals dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.grand-total {
+  border-top: 2px solid var(--border);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
