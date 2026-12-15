@@ -1,0 +1,3 @@
+# Always check out text files with LF line endings, even on Windows,
+# so Prettier and CI see the same files (core.autocrlf would give CRLF).
+* text=auto eol=lf
